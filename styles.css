@@ -286,13 +286,58 @@
   text-transform: uppercase;
   cursor: pointer;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    padding 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.pesu-batch-pill.pesu-pill-idle {
+  padding: 8px 11px;
+}
+
+.pesu-batch-pill.pesu-pill-idle:hover {
+  padding: 10px 14px;
 }
 
 .pesu-batch-pill-top {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 0;
+}
+
+.pesu-batch-pill-dot {
+  margin-right: 8px;
+}
+
+.pesu-batch-pill-brand {
+  color: #5CE1B8;
+  white-space: nowrap;
+}
+
+.pesu-batch-pill-detail {
+  display: inline-block;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 340px;
+  opacity: 1;
+  margin-left: 6px;
+  transition:
+    max-width 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 180ms ease,
+    margin-left 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pesu-batch-pill.pesu-pill-idle .pesu-batch-pill-detail {
+  max-width: 0px;
+  opacity: 0;
+  margin-left: 0px;
+}
+
+.pesu-batch-pill.pesu-pill-idle:hover .pesu-batch-pill-detail {
+  max-width: 340px;
+  opacity: 1;
+  margin-left: 6px;
 }
 
 .pesu-pill-progress-track {

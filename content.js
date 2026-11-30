@@ -1231,6 +1231,21 @@
     drawer.innerHTML = "";
     syncDrawerOffset();
 
+    let pillIdleTimer = null;
+
+    function schedulePillIdle(pill, delayMs = 3500) {
+      if (pillIdleTimer) clearTimeout(pillIdleTimer);
+      if (batchState.downloading) {
+        pill.classList.remove("pesu-pill-idle");
+        return;
+      }
+      pillIdleTimer = setTimeout(() => {
+        if (!batchState.downloading && !pill.matches(":hover")) {
+          pill.classList.add("pesu-pill-idle");
+        }
+      }, delayMs);
+    }
+
     function createBatchPill(onClick, showProgress = false) {
       const pill = document.createElement("button");
       pill.type = "button";
@@ -1242,14 +1257,19 @@
       const dot = document.createElement("span");
       dot.className = "pesu-batch-pill-dot";
 
-      const label = document.createElement("span");
-      label.className = "pesu-batch-pill-label";
-      label.textContent = showProgress
-        ? batchState.progressLabel || "EXTRACTING // 0%"
-        : `ASTR // ${batchState.items.length} RESOURCES DETECTED ↗`;
+      const brand = document.createElement("span");
+      brand.className = "pesu-batch-pill-brand";
+      brand.textContent = "ASTR";
+
+      const detail = document.createElement("span");
+      detail.className = "pesu-batch-pill-detail";
+      detail.textContent = showProgress
+        ? batchState.progressLabel || "// EXTRACTING 0%"
+        : `// ${batchState.items.length} RESOURCES DETECTED ↗`;
 
       topRow.appendChild(dot);
-      topRow.appendChild(label);
+      topRow.appendChild(brand);
+      topRow.appendChild(detail);
       pill.appendChild(topRow);
 
       if (showProgress) {
@@ -1260,6 +1280,15 @@
         bar.style.width = `${batchState.progressPct || 0}%`;
         track.appendChild(bar);
         pill.appendChild(track);
+      } else {
+        schedulePillIdle(pill, 3500);
+        pill.addEventListener("mouseenter", () => {
+          if (pillIdleTimer) clearTimeout(pillIdleTimer);
+          pill.classList.remove("pesu-pill-idle");
+        });
+        pill.addEventListener("mouseleave", () => {
+          schedulePillIdle(pill, 1500);
+        });
       }
 
       pill.addEventListener("click", onClick);
@@ -1269,9 +1298,12 @@
     function syncMinimizedPill(labelText, pct) {
       const pill = drawer.querySelector(".pesu-batch-pill");
       if (!pill) return;
-      const labelEl = pill.querySelector(".pesu-batch-pill-label");
+      pill.classList.remove("pesu-pill-idle");
+      const detailEl = pill.querySelector(".pesu-batch-pill-detail");
       const barEl = pill.querySelector(".pesu-pill-progress-bar");
-      if (labelEl && labelText) labelEl.textContent = labelText;
+      if (detailEl && labelText) {
+        detailEl.textContent = labelText.replace(/^ASTR\s*/i, "");
+      }
       if (barEl && typeof pct === "number") barEl.style.width = `${pct}%`;
     }
 
