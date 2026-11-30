@@ -1,5 +1,10 @@
+function isPesuAcademySender(sender) {
+  const senderUrl = (sender && (sender.url || (sender.tab && sender.tab.url))) || "";
+  return /^https:\/\/([a-z0-9-]+\.)?pesuacademy\.com(\/|$)/i.test(senderUrl);
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (!message) {
+  if (!message || !isPesuAcademySender(sender)) {
     return false;
   }
 

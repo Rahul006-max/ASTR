@@ -21,12 +21,14 @@
     "scripting"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "https://www.pesuacademy.com/*",
+    "https://pesuacademy.com/*"
   ],
   "content_scripts": [
     {
       "matches": [
-        "https://www.pesuacademy.com/*"
+        "https://www.pesuacademy.com/*",
+        "https://pesuacademy.com/*"
       ],
       "js": [
         "content.js"

@@ -1,4 +1,8 @@
 (() => {
+  if (!/(^|\.)pesuacademy\.com$/i.test(window.location.hostname)) {
+    return;
+  }
+
   const MSG_SOURCE = "PESU_PDF_GRABBER";
   const URL_PATTERN = /(\.pdf\b|blob:|download|getSlide|viewer)/i;
   const IGNORED_LABEL_PATTERN =
@@ -53,7 +57,9 @@
     selectedIds: new Set(),
     itemStatuses: new Map(),
     expanded: false,
-    downloading: false
+    downloading: false,
+    progressPct: 0,
+    progressLabel: ""
   };
 
   /**
@@ -1225,28 +1231,55 @@
     drawer.innerHTML = "";
     syncDrawerOffset();
 
-    function createBatchPill(onClick) {
+    function createBatchPill(onClick, showProgress = false) {
       const pill = document.createElement("button");
       pill.type = "button";
       pill.className = "pesu-batch-pill";
+
+      const topRow = document.createElement("div");
+      topRow.className = "pesu-batch-pill-top";
 
       const dot = document.createElement("span");
       dot.className = "pesu-batch-pill-dot";
 
       const label = document.createElement("span");
-      label.textContent = `ASTR // ${batchState.items.length} RESOURCES DETECTED ↗`;
+      label.className = "pesu-batch-pill-label";
+      label.textContent = showProgress
+        ? batchState.progressLabel || "EXTRACTING // 0%"
+        : `ASTR // ${batchState.items.length} RESOURCES DETECTED ↗`;
 
-      pill.appendChild(dot);
-      pill.appendChild(label);
+      topRow.appendChild(dot);
+      topRow.appendChild(label);
+      pill.appendChild(topRow);
+
+      if (showProgress) {
+        const track = document.createElement("div");
+        track.className = "pesu-pill-progress-track";
+        const bar = document.createElement("div");
+        bar.className = "pesu-pill-progress-bar";
+        bar.style.width = `${batchState.progressPct || 0}%`;
+        track.appendChild(bar);
+        pill.appendChild(track);
+      }
+
       pill.addEventListener("click", onClick);
       return pill;
+    }
+
+    function syncMinimizedPill(labelText, pct) {
+      const pill = drawer.querySelector(".pesu-batch-pill");
+      if (!pill) return;
+      const labelEl = pill.querySelector(".pesu-batch-pill-label");
+      const barEl = pill.querySelector(".pesu-pill-progress-bar");
+      if (labelEl && labelText) labelEl.textContent = labelText;
+      if (barEl && typeof pct === "number") barEl.style.width = `${pct}%`;
     }
 
     if (!batchState.expanded) {
       const pill = createBatchPill(() => {
         batchState.expanded = true;
         renderBatchDrawer();
-      });
+      }, batchState.downloading);
       drawer.appendChild(pill);
       return;
     }
@@ -1284,7 +1317,7 @@
           batchState.expanded = true;
           pill.remove();
           panel.hidden = false;
-        });
+        }, true);
         drawer.appendChild(pill);
         panel.hidden = true;
         return;
@@ -1499,6 +1532,9 @@
       const totStr = String(total).padStart(2, "0");
       progressText.textContent = labelText || `SCANNING... ${pct}%`;
       progressCounter.textContent = `${curStr} / ${totStr} // ${pct}%`;
+      batchState.progressPct = pct;
+      batchState.progressLabel = `EXTRACTING // ${curStr} / ${totStr} (${pct}%) ↗`;
+      syncMinimizedPill(batchState.progressLabel, pct);
     }
 
     progressWrap.appendChild(progressHead);
@@ -1679,8 +1715,10 @@
         }
 
         if (batchCancelled) {
-          progressText.textContent = `BATCH CANCELLED (${completedItems} OF ${queue.length} DOWNLOADED)`;
+          const cancelMsg = `BATCH CANCELLED (${completedItems} OF ${queue.length} DOWNLOADED)`;
+          progressText.textContent = cancelMsg;
           appendHudLog("ABORT", `HALTED // ${completedItems}/${queue.length} SAVED`);
+          syncMinimizedPill(`ABORTED // ${completedItems}/${queue.length} SAVED ↗`, batchState.progressPct);
         } else {
           const summary =
             failedCells > 0
@@ -1688,6 +1726,7 @@
               : `COMPLETE // ${downloadedCount} PDF(S) SAVED`;
           progressText.textContent = summary;
           appendHudLog("DONE", summary);
+          syncMinimizedPill(`${summary} ↗`, 100);
         }
       } finally {
         batchState.downloading = false;
@@ -1698,9 +1737,15 @@
 
         setTimeout(() => {
           if (batchState.downloading) return;
+          batchState.progressPct = 0;
+          batchState.progressLabel = "";
+          batchState.itemStatuses.clear();
+          if (!batchState.expanded) {
+            renderBatchDrawer();
+            return;
+          }
           progressWrap.style.display = "none";
           setMeterProgress(0, 0, "SCANNING... 0%");
-          batchState.itemStatuses.clear();
           renderListItems(false);
         }, 2500);
       }
