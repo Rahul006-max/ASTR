@@ -120,7 +120,7 @@ ASTR/
 ### Batch Mode (Course Units Table)
 1. Navigate to any course's **Units** syllabus table on PESU Academy.
 2. Click the bottom-right HUD trigger bar: `ASTR // N RESOURCES DETECTED ↗`.
-3. Filter by category chips (`ALL`, `SLIDES`, `NOTES`, `ASSIGNMENTS`, `QB`, `QA`) and check/uncheck individual topics.
+3. Filter by one or more category chips (`SLIDES`, `NOTES`, `ASSIGNMENTS`, `QB`, `QA`) to combine categories; select `ALL` to clear the filter. Check any number of topics directly, or use `[ SELECT ALL ]` for every visible topic. Use the minus button to minimize the drawer to its trigger.
 4. Click `[ EXECUTE BATCH (N) ]`. ASTR replays each cell's `studentProfilePESUAdmin` request sequentially, verifies `#contentType`, and downloads all matching `downloadslidecoursedoc` PDFs.
 5. Click `[ ABORT ]` at any time to immediately cancel in-flight requests and halt the queue.
 
