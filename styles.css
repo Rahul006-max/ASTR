@@ -818,3 +818,164 @@
 .pesu-batch-signature-brand {
   color: #5CE1B8;
 }
+
+.pesu-batch-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.pesu-batch-help {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #2A2E33;
+  background: #181B1F;
+  color: #5CE1B8;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.pesu-batch-help:hover {
+  border-color: #5CE1B8;
+  background: rgba(92, 225, 184, 0.14);
+}
+
+/* ==========================================================================
+   3. Native ASTR HUD First-Run Tour (#pesu-tour-spotlight / #pesu-tour-popover)
+   ========================================================================== */
+
+#pesu-tour-spotlight {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+  border: 2px solid #5CE1B8;
+  box-shadow: 0 0 0 9999px rgba(5, 6, 8, 0.72);
+  border-radius: 0px;
+  transition:
+    top 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    left 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    width 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    height 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#pesu-tour-popover {
+  position: fixed;
+  z-index: 2147483647;
+  width: 290px;
+  max-width: calc(100vw - 24px);
+  background: #0B0C0E;
+  color: #E6EDF3;
+  border: 1px solid #232629;
+  border-radius: 0px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.88);
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  box-sizing: border-box;
+  animation: pesu-toast-slide-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+#pesu-tour-popover * {
+  box-sizing: border-box;
+  font-family: inherit;
+  border-radius: 0px;
+}
+
+#pesu-tour-popover::before,
+#pesu-tour-popover::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+#pesu-tour-popover::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid #5CE1B8;
+  border-left: 2px solid #5CE1B8;
+}
+
+#pesu-tour-popover::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid #5CE1B8;
+  border-right: 2px solid #5CE1B8;
+}
+
+.pesu-tour-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: #121417;
+  border-bottom: 1px solid #1E2124;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5CE1B8;
+}
+
+.pesu-tour-step-badge {
+  color: #7A828A;
+}
+
+.pesu-tour-body {
+  padding: 10px 11px;
+  font-size: 11px;
+  color: #E6EDF3;
+  border-bottom: 1px solid #1E2124;
+}
+
+.pesu-tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #08090A;
+}
+
+.pesu-tour-nav {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.pesu-tour-btn {
+  padding: 5px 9px;
+  border: 1px solid #2A2E33;
+  background: #181B1F;
+  color: #7A828A;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.pesu-tour-btn:hover {
+  border-color: #5CE1B8;
+  color: #E6EDF3;
+}
+
+.pesu-tour-btn-primary {
+  border-color: #5CE1B8;
+  background: #122621;
+  color: #5CE1B8;
+}
+
+.pesu-tour-btn-primary:hover {
+  background: #5CE1B8;
+  color: #0B0C0E;
+}

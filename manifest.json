@@ -18,7 +18,8 @@
   },
   "permissions": [
     "downloads",
-    "scripting"
+    "scripting",
+    "storage"
   ],
   "host_permissions": [
     "https://www.pesuacademy.com/*",

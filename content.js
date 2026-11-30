@@ -1337,6 +1337,19 @@
     titleWrap.appendChild(title);
     titleWrap.appendChild(subtitle);
 
+    const headerActions = document.createElement("div");
+    headerActions.className = "pesu-batch-header-actions";
+
+    const helpBtn = document.createElement("button");
+    helpBtn.type = "button";
+    helpBtn.className = "pesu-batch-help";
+    helpBtn.setAttribute("aria-label", "Start ASTR walkthrough");
+    helpBtn.title = "Quick Tour";
+    helpBtn.textContent = "?";
+    helpBtn.addEventListener("click", () => {
+      startAstrTour(true);
+    });
+
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "pesu-batch-close";
@@ -1357,8 +1370,10 @@
       renderBatchDrawer();
     });
 
+    headerActions.appendChild(helpBtn);
+    headerActions.appendChild(closeBtn);
     header.appendChild(titleWrap);
-    header.appendChild(closeBtn);
+    header.appendChild(headerActions);
     panel.appendChild(header);
 
     // Category filter chips
@@ -1804,6 +1819,197 @@
     drawer.appendChild(panel);
   }
 
+  // ==========================================================================
+  // Native ASTR HUD First-Run Tour
+  // ==========================================================================
+
+  const TOUR_STORAGE_KEY = "astrTourSeen";
+  let tourActive = false;
+
+  function hasSeenTour() {
+    return new Promise((resolve) => {
+      try {
+        if (chrome.storage && chrome.storage.local) {
+          chrome.storage.local.get([TOUR_STORAGE_KEY], (res) => {
+            resolve(Boolean(res && res[TOUR_STORAGE_KEY]));
+          });
+          return;
+        }
+      } catch {
+        // Fallback to localStorage below.
+      }
+      resolve(window.localStorage.getItem(TOUR_STORAGE_KEY) === "1");
+    });
+  }
+
+  function markTourSeen() {
+    try {
+      if (chrome.storage && chrome.storage.local) {
+        chrome.storage.local.set({ [TOUR_STORAGE_KEY]: true });
+      }
+    } catch {
+      // Ignore storage errors.
+    }
+    try {
+      window.localStorage.setItem(TOUR_STORAGE_KEY, "1");
+    } catch {
+      // Ignore localStorage errors.
+    }
+  }
+
+  function cleanupAstrTour() {
+    tourActive = false;
+    const spotlight = document.getElementById("pesu-tour-spotlight");
+    const popover = document.getElementById("pesu-tour-popover");
+    if (spotlight) spotlight.remove();
+    if (popover) popover.remove();
+  }
+
+  function startAstrTour(force = false) {
+    if (!IS_TOP || tourActive || batchState.items.length === 0) return;
+
+    if (!batchState.expanded) {
+      batchState.expanded = true;
+      renderBatchDrawer();
+    }
+
+    const steps = [
+      {
+        selector: ".pesu-batch-chips",
+        title: "01 // CATEGORY FILTER",
+        body: "Filter by SLIDES, NOTES, ASSIGNMENTS, QB, or QA. You can select multiple categories at once."
+      },
+      {
+        selector: ".pesu-batch-list",
+        title: "02 // TARGET QUEUE",
+        body: "Arm or disarm individual topics. Each row displays its file count and live extraction status."
+      },
+      {
+        selector: ".pesu-batch-download-btn",
+        title: "03 // EXECUTE & ABORT",
+        body: "Click EXECUTE BATCH to download all armed PDFs in the background without leaving this page. Use ABORT anytime to halt."
+      },
+      {
+        selector: ".pesu-batch-close",
+        title: "04 // STEALTH MINIMIZE",
+        body: "Minimize anytime—even mid-download—to track live progress. When idle, the badge shrinks to ASTR."
+      }
+    ];
+
+    tourActive = true;
+    let stepIdx = 0;
+
+    const spotlight = document.createElement("div");
+    spotlight.id = "pesu-tour-spotlight";
+
+    const popover = document.createElement("div");
+    popover.id = "pesu-tour-popover";
+
+    const header = document.createElement("div");
+    header.className = "pesu-tour-header";
+    const headerTitle = document.createElement("span");
+    const stepBadge = document.createElement("span");
+    stepBadge.className = "pesu-tour-step-badge";
+    header.appendChild(headerTitle);
+    header.appendChild(stepBadge);
+
+    const body = document.createElement("div");
+    body.className = "pesu-tour-body";
+
+    const footer = document.createElement("div");
+    footer.className = "pesu-tour-footer";
+
+    const skipBtn = document.createElement("button");
+    skipBtn.type = "button";
+    skipBtn.className = "pesu-tour-btn";
+    skipBtn.textContent = "SKIP";
+
+    const nav = document.createElement("div");
+    nav.className = "pesu-tour-nav";
+
+    const prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "pesu-tour-btn";
+    prevBtn.textContent = "BACK";
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "pesu-tour-btn pesu-tour-btn-primary";
+
+    nav.appendChild(prevBtn);
+    nav.appendChild(nextBtn);
+    footer.appendChild(skipBtn);
+    footer.appendChild(nav);
+
+    popover.appendChild(header);
+    popover.appendChild(body);
+    popover.appendChild(footer);
+
+    (document.body || document.documentElement).appendChild(spotlight);
+    (document.body || document.documentElement).appendChild(popover);
+
+    function finishTour() {
+      cleanupAstrTour();
+      markTourSeen();
+      if (!force) {
+        // Leave drawer open after first tour so user can immediately use it.
+      }
+    }
+
+    function renderStep() {
+      const step = steps[stepIdx];
+      const target = document.querySelector(step.selector);
+      if (!target) {
+        finishTour();
+        return;
+      }
+
+      const rect = target.getBoundingClientRect();
+      const pad = 4;
+      spotlight.style.top = `${Math.max(4, rect.top - pad)}px`;
+      spotlight.style.left = `${Math.max(4, rect.left - pad)}px`;
+      spotlight.style.width = `${rect.width + pad * 2}px`;
+      spotlight.style.height = `${rect.height + pad * 2}px`;
+
+      headerTitle.textContent = step.title;
+      stepBadge.textContent = `[${stepIdx + 1}/${steps.length}]`;
+      body.textContent = step.body;
+
+      prevBtn.style.display = stepIdx === 0 ? "none" : "inline-block";
+      nextBtn.textContent = stepIdx === steps.length - 1 ? "FINISH ✓" : "NEXT ↗";
+
+      const popRect = popover.getBoundingClientRect();
+      const popWidth = popRect.width || 290;
+      const popHeight = popRect.height || 150;
+      const leftPos = Math.max(12, rect.left - popWidth - 14);
+      const topPos = Math.min(
+        window.innerHeight - popHeight - 12,
+        Math.max(12, rect.top + rect.height / 2 - popHeight / 2)
+      );
+
+      popover.style.left = `${leftPos}px`;
+      popover.style.top = `${topPos}px`;
+    }
+
+    skipBtn.addEventListener("click", finishTour);
+    prevBtn.addEventListener("click", () => {
+      if (stepIdx > 0) {
+        stepIdx--;
+        renderStep();
+      }
+    });
+    nextBtn.addEventListener("click", () => {
+      if (stepIdx < steps.length - 1) {
+        stepIdx++;
+        renderStep();
+      } else {
+        finishTour();
+      }
+    });
+
+    renderStep();
+  }
+
   /**
    * Debounced scan for the Course Units table so dynamic tab switches update the batch drawer.
    */
@@ -1833,6 +2039,14 @@
       batchState.selectedIds = new Set(items.map((i) => i.id));
 
       renderBatchDrawer();
+
+      if (items.length > 0) {
+        hasSeenTour().then((seen) => {
+          if (!seen && !tourActive && !batchState.downloading && batchState.items.length > 0) {
+            setTimeout(() => startAstrTour(false), 500);
+          }
+        });
+      }
     }, 250);
   }
 
