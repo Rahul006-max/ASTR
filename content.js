@@ -49,7 +49,7 @@
   const batchState = {
     items: [],
     categories: [],
-    activeCategory: "ALL",
+    activeCategories: new Set(),
     selectedIds: new Set(),
     itemStatuses: new Map(),
     expanded: false,
@@ -1198,10 +1198,10 @@
    * Get the currently visible items matching the active category filter.
    */
   function getFilteredBatchItems() {
-    if (batchState.activeCategory === "ALL") {
+    if (batchState.activeCategories.size === 0) {
       return batchState.items;
     }
-    return batchState.items.filter((item) => item.category === batchState.activeCategory);
+    return batchState.items.filter((item) => batchState.activeCategories.has(item.category));
   }
 
   /**
@@ -1225,7 +1225,7 @@
     drawer.innerHTML = "";
     syncDrawerOffset();
 
-    if (!batchState.expanded) {
+    function createBatchPill(onClick) {
       const pill = document.createElement("button");
       pill.type = "button";
       pill.className = "pesu-batch-pill";
@@ -1238,11 +1238,15 @@
 
       pill.appendChild(dot);
       pill.appendChild(label);
-      pill.addEventListener("click", () => {
+      pill.addEventListener("click", onClick);
+      return pill;
+    }
+
+    if (!batchState.expanded) {
+      const pill = createBatchPill(() => {
         batchState.expanded = true;
         renderBatchDrawer();
       });
-
       drawer.appendChild(pill);
       return;
     }
@@ -1272,10 +1276,19 @@
     closeBtn.type = "button";
     closeBtn.className = "pesu-batch-close";
     closeBtn.setAttribute("aria-label", "Minimize batch drawer");
-    closeBtn.textContent = "×";
+    closeBtn.textContent = "−";
     closeBtn.addEventListener("click", () => {
-      if (batchState.downloading) return;
       batchState.expanded = false;
+      if (batchState.downloading) {
+        const pill = createBatchPill(() => {
+          batchState.expanded = true;
+          pill.remove();
+          panel.hidden = false;
+        });
+        drawer.appendChild(pill);
+        panel.hidden = true;
+        return;
+      }
       renderBatchDrawer();
     });
 
@@ -1290,18 +1303,21 @@
     const chipButtons = new Map();
 
     function syncActiveChipClasses() {
+      const allSelected = batchState.activeCategories.size === 0;
       for (const [catKey, btn] of chipButtons.entries()) {
-        btn.classList.toggle("active", batchState.activeCategory === catKey);
+        const isActive = catKey === "ALL" ? allSelected : batchState.activeCategories.has(catKey);
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
       }
     }
 
     const allChip = document.createElement("button");
     allChip.type = "button";
-    allChip.className = `pesu-batch-chip${batchState.activeCategory === "ALL" ? " active" : ""}`;
+    allChip.className = `pesu-batch-chip${batchState.activeCategories.size === 0 ? " active" : ""}`;
     allChip.textContent = `ALL (${batchState.items.length})`;
     allChip.addEventListener("click", () => {
-      if (batchState.downloading || batchState.activeCategory === "ALL") return;
-      batchState.activeCategory = "ALL";
+      if (batchState.downloading || batchState.activeCategories.size === 0) return;
+      batchState.activeCategories.clear();
       syncActiveChipClasses();
       renderListItems(true);
     });
@@ -1311,17 +1327,22 @@
     for (const { name, count } of batchState.categories) {
       const chip = document.createElement("button");
       chip.type = "button";
-      chip.className = `pesu-batch-chip${batchState.activeCategory === name ? " active" : ""}`;
+      chip.className = `pesu-batch-chip${batchState.activeCategories.has(name) ? " active" : ""}`;
       chip.textContent = `${name.toUpperCase()} (${count})`;
       chip.addEventListener("click", () => {
         if (batchState.downloading) return;
-        batchState.activeCategory = batchState.activeCategory === name ? "ALL" : name;
+        if (batchState.activeCategories.has(name)) {
+          batchState.activeCategories.delete(name);
+        } else {
+          batchState.activeCategories.add(name);
+        }
         syncActiveChipClasses();
         renderListItems(true);
       });
       chipButtons.set(name, chip);
       chipsWrap.appendChild(chip);
     }
+    syncActiveChipClasses();
     panel.appendChild(chipsWrap);
 
     // Toolbar (select/deselect all in current filter)
@@ -1362,6 +1383,7 @@
 
       countSpan.textContent = `VIEWING ${filteredItems.length} // ${checkedFiltered.length} ARMED`;
       toggleAllBtn.textContent = allChecked ? "CLEAR ALL" : "SELECT ALL";
+      toggleAllBtn.disabled = batchState.downloading || filteredItems.length === 0;
       list.innerHTML = "";
 
       filteredItems.forEach((item, idx) => {
@@ -1415,7 +1437,11 @@
         updateBatchFooter();
       }
       if (animate && typeof appendHudLog === "function") {
-        appendHudLog("FILTER", `${batchState.activeCategory.toUpperCase()} // ${filteredItems.length} NODE(S)`);
+        const filterLabel =
+          batchState.activeCategories.size === 0
+            ? "ALL"
+            : Array.from(batchState.activeCategories, (category) => category.toUpperCase()).join("+");
+        appendHudLog("FILTER", `${filterLabel} // ${filteredItems.length} NODE(S)`);
       }
     }
 
@@ -1718,7 +1744,7 @@
         name,
         count
       }));
-      batchState.activeCategory = "ALL";
+      batchState.activeCategories.clear();
       batchState.selectedIds = new Set(items.map((i) => i.id));
 
       renderBatchDrawer();

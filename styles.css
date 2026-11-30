@@ -410,6 +410,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 6px 12px;
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -432,9 +433,19 @@
   transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
+.pesu-batch-link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .pesu-batch-link-btn:hover {
   border-color: #5CE1B8;
   background: rgba(92, 225, 184, 0.12);
+}
+
+.pesu-batch-link-btn:disabled:hover {
+  border-color: #2A2E33;
+  background: #181B1F;
 }
 
 .pesu-batch-list {
