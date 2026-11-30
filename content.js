@@ -765,7 +765,8 @@
   function buildBatchFilename(item, fileTitle, indexInCell, totalInCell) {
     const parts = [item.category, item.topic];
     const cleanTitle = normalizeValidLabel(fileTitle);
-    if (cleanTitle) {
+    const normalizedTopic = item.topic.replace(/\s+/g, " ").trim().toLowerCase();
+    if (cleanTitle && cleanTitle.toLowerCase() !== normalizedTopic) {
       parts.push(cleanTitle);
     } else if (totalInCell > 1) {
       parts.push(`Part ${indexInCell + 1}`);
