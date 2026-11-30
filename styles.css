@@ -1,0 +1,718 @@
+@keyframes pesu-toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pesu-drawer-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pesu-row-enter {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pesu-hud-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(92, 225, 184, 0.65);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 0 4px rgba(92, 225, 184, 0);
+  }
+}
+
+/* ==========================================================================
+   1. Single-PDF Telemetry HUD Toast (#pesu-pdf-toast)
+   ========================================================================== */
+
+#pesu-pdf-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483647;
+  width: 320px;
+  max-width: calc(100vw - 28px);
+  border-radius: 0px;
+  background: #0B0C0E;
+  color: #E6EDF3;
+  border: 1px solid #232629;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  box-sizing: border-box;
+  will-change: transform, opacity;
+  animation: pesu-toast-slide-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#pesu-pdf-toast::before,
+#pesu-pdf-toast::after,
+.pesu-batch-panel::before,
+.pesu-batch-panel::after {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#pesu-pdf-toast::before,
+.pesu-batch-panel::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid #5CE1B8;
+  border-left: 2px solid #5CE1B8;
+}
+
+#pesu-pdf-toast::after,
+.pesu-batch-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid #5CE1B8;
+  border-right: 2px solid #5CE1B8;
+}
+
+#pesu-pdf-toast.pesu-toast-hiding {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+#pesu-pdf-toast * {
+  box-sizing: border-box;
+  font-family: inherit;
+  border-radius: 0px;
+}
+
+.pesu-toast-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background-color: #121417;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 8px 8px;
+  border-bottom: 1px solid #1E2124;
+}
+
+.pesu-toast-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pesu-hud-dot {
+  width: 7px;
+  height: 7px;
+  background: #5CE1B8;
+  flex-shrink: 0;
+  animation: pesu-hud-pulse 1.8s infinite ease-in-out;
+}
+
+.pesu-toast-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5CE1B8;
+  white-space: nowrap;
+}
+
+.pesu-toast-body {
+  padding: 10px 12px;
+  border-bottom: 1px solid #1E2124;
+}
+
+.pesu-toast-title {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #E6EDF3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pesu-toast-dismiss {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #2A2E33;
+  background: #181B1F;
+  color: #7A828A;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.pesu-toast-dismiss:hover {
+  border-color: #5CE1B8;
+  color: #E6EDF3;
+  background: #1E2228;
+}
+
+.pesu-toast-actions {
+  padding: 10px 12px;
+  background: #0B0C0E;
+}
+
+.pesu-toast-download {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #5CE1B8;
+  background: #122621;
+  color: #5CE1B8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.pesu-toast-download:hover:not(:disabled) {
+  background: #5CE1B8;
+  color: #0B0C0E;
+}
+
+.pesu-toast-download:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.pesu-toast-download.pesu-toast-saved {
+  background: rgba(92, 225, 184, 0.16);
+  border-color: #5CE1B8;
+  color: #5CE1B8;
+}
+
+.pesu-toast-download.pesu-toast-error {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: #EF4444;
+  color: #EF4444;
+}
+
+.pesu-toast-signature {
+  padding: 5px 12px;
+  background: #08090A;
+  border-top: 1px solid #1E2124;
+  text-align: right;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(92, 225, 184, 0.75);
+}
+
+/* ==========================================================================
+   2. Batch Trigger Bar & Telemetry Drawer (#pesu-batch-drawer)
+   ========================================================================== */
+
+#pesu-batch-drawer {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483646;
+  font-family: "JetBrains Mono", "Fira Code", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #E6EDF3;
+  transition: bottom 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#pesu-batch-drawer.pesu-batch-shifted {
+  bottom: 186px;
+}
+
+#pesu-batch-drawer * {
+  box-sizing: border-box;
+  font-family: inherit;
+  border-radius: 0px;
+}
+
+.pesu-batch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  border: 1px solid #2A2E33;
+  background-color: #0B0C0E;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 8px 8px;
+  color: #E6EDF3;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pesu-batch-pill:hover {
+  border-color: #5CE1B8;
+  background-color: #121417;
+}
+
+.pesu-batch-pill-dot {
+  width: 7px;
+  height: 7px;
+  background: #5CE1B8;
+  flex-shrink: 0;
+  animation: pesu-hud-pulse 1.8s infinite ease-in-out;
+}
+
+.pesu-batch-panel {
+  position: relative;
+  width: 380px;
+  max-width: calc(100vw - 28px);
+  max-height: min(78vh, 620px);
+  display: flex;
+  flex-direction: column;
+  background: #0B0C0E;
+  color: #E6EDF3;
+  border: 1px solid #232629;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.82);
+  overflow: hidden;
+  will-change: transform, opacity;
+  animation: pesu-drawer-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pesu-batch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: #121417;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 8px 8px;
+  border-bottom: 1px solid #1E2124;
+}
+
+.pesu-batch-title-wrap {
+  min-width: 0;
+}
+
+.pesu-batch-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5CE1B8;
+}
+
+.pesu-batch-subtitle {
+  margin: 2px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7A828A;
+}
+
+.pesu-batch-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #2A2E33;
+  background: #181B1F;
+  color: #7A828A;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.pesu-batch-close:hover {
+  border-color: #5CE1B8;
+  color: #E6EDF3;
+}
+
+.pesu-batch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 9px 12px;
+  background: #0B0C0E;
+  border-bottom: 1px solid #1E2124;
+}
+
+.pesu-batch-chip {
+  padding: 4px 8px;
+  border: 1px solid #232629;
+  background: #121417;
+  color: #7A828A;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.pesu-batch-chip:hover {
+  border-color: rgba(92, 225, 184, 0.5);
+  color: #E6EDF3;
+}
+
+.pesu-batch-chip.active {
+  background: rgba(92, 225, 184, 0.14);
+  border-color: #5CE1B8;
+  color: #5CE1B8;
+}
+
+.pesu-batch-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7A828A;
+  background: #121417;
+  border-bottom: 1px solid #1E2124;
+}
+
+.pesu-batch-link-btn {
+  border: 1px solid #2A2E33;
+  background: #181B1F;
+  color: #5CE1B8;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 2px 7px;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.pesu-batch-link-btn:hover {
+  border-color: #5CE1B8;
+  background: rgba(92, 225, 184, 0.12);
+}
+
+.pesu-batch-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 8px;
+  max-height: 230px;
+  background: #0B0C0E;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pesu-batch-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  margin: 0;
+  background: #101215;
+  border: 1px solid #1C1F23;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.pesu-batch-row.pesu-row-animate {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: pesu-row-enter 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pesu-batch-row:hover {
+  border-color: rgba(92, 225, 184, 0.4);
+  background: rgba(92, 225, 184, 0.05);
+}
+
+.pesu-batch-row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  border: 1px solid #2A2E33;
+  background: #0B0C0E;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.pesu-batch-row input[type="checkbox"]:checked {
+  border-color: #5CE1B8;
+  background: rgba(92, 225, 184, 0.18);
+}
+
+.pesu-batch-row input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  background: #5CE1B8;
+}
+
+.pesu-batch-row-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.pesu-batch-row-topic {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #E6EDF3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pesu-batch-row-meta {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7A828A;
+}
+
+.pesu-batch-row-status {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border: 1px solid #232629;
+  background: #121417;
+  color: #7A828A;
+}
+
+.pesu-batch-row-status.status-extracting,
+.pesu-batch-row-status.status-fetching {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: #F59E0B;
+}
+
+.pesu-batch-row-status.status-saved {
+  border-color: rgba(92, 225, 184, 0.45);
+  background: rgba(92, 225, 184, 0.12);
+  color: #5CE1B8;
+}
+
+.pesu-batch-row-status.status-nofile,
+.pesu-batch-row-status.status-failed {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.12);
+  color: #EF4444;
+}
+
+.pesu-batch-row-status.status-aborted,
+.pesu-batch-row-status.status-cancelled {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.1);
+  color: #EF4444;
+}
+
+.pesu-batch-footer {
+  padding: 10px 12px;
+  background-color: #121417;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 8px 8px;
+  border-top: 1px solid #1E2124;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pesu-batch-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pesu-batch-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.pesu-batch-progress-text {
+  color: #5CE1B8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pesu-batch-progress-counter {
+  color: #7A828A;
+  flex-shrink: 0;
+}
+
+.pesu-batch-meter {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 2px;
+  height: 12px;
+  padding: 2px;
+  background: #08090A;
+  border: 1px solid #1C1F23;
+}
+
+.pesu-batch-meter-block {
+  background: #1A201F;
+  height: 100%;
+  transition: background-color 0.12s ease;
+}
+
+.pesu-batch-meter-block.filled {
+  background: #5CE1B8;
+}
+
+.pesu-batch-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pesu-batch-download-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #5CE1B8;
+  background: #122621;
+  color: #5CE1B8;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.pesu-batch-download-btn:hover:not(:disabled) {
+  background: #5CE1B8;
+  color: #0B0C0E;
+}
+
+.pesu-batch-download-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#pesu-batch-cancel-btn {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid #EF4444;
+  background: rgba(239, 68, 68, 0.14);
+  color: #EF4444;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+#pesu-batch-cancel-btn:hover:not(:disabled) {
+  background: #EF4444;
+  color: #0B0C0E;
+}
+
+.pesu-batch-logs {
+  background: #08090A;
+  border: 1px solid #1C1F23;
+  padding: 6px 8px;
+  font-size: 10px;
+  line-height: 1.4;
+  min-height: 36px;
+  max-height: 38px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pesu-batch-log-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pesu-batch-log-prefix {
+  color: #7A828A;
+  margin-right: 6px;
+}
+
+.pesu-batch-log-msg {
+  color: #5CE1B8;
+}
+
+.pesu-batch-signature {
+  padding: 6px 12px;
+  background: #08090A;
+  border-top: 1px solid #1E2124;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7A828A;
+  text-align: right;
+}
+
+.pesu-batch-signature-brand {
+  color: #5CE1B8;
+}
