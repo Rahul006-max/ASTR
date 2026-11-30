@@ -1695,6 +1695,14 @@
         batchAbortController = null;
         updateBatchFooter();
         renderListItems(false);
+
+        setTimeout(() => {
+          if (batchState.downloading) return;
+          progressWrap.style.display = "none";
+          setMeterProgress(0, 0, "SCANNING... 0%");
+          batchState.itemStatuses.clear();
+          renderListItems(false);
+        }, 2500);
       }
     });
 
