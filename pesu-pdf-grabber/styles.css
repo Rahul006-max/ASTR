@@ -1,0 +1,168 @@
+@keyframes pesu-toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#pesu-pdf-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 2147483647;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow:
+    0 16px 36px -6px rgba(15, 23, 42, 0.22),
+    0 4px 12px -2px rgba(15, 23, 42, 0.08);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  box-sizing: border-box;
+  animation: pesu-toast-slide-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+#pesu-pdf-toast.pesu-toast-hiding {
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+}
+
+#pesu-pdf-toast * {
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.pesu-toast-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pesu-toast-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.pesu-toast-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0066cc;
+  margin-bottom: 2px;
+}
+
+.pesu-toast-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pesu-toast-dismiss {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #64748b;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pesu-toast-dismiss:hover {
+  background: rgba(15, 23, 42, 0.07);
+  color: #0f172a;
+}
+
+.pesu-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pesu-toast-download {
+  width: 100%;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #0066cc;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.pesu-toast-download:hover:not(:disabled) {
+  background: #0052a3;
+}
+
+.pesu-toast-download:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.pesu-toast-download:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
+.pesu-toast-download.pesu-toast-saved {
+  background: #16a34a;
+}
+
+.pesu-toast-download.pesu-toast-error {
+  background: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  #pesu-pdf-toast {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 16px 36px -6px rgba(0, 0, 0, 0.55),
+      0 4px 12px -2px rgba(0, 0, 0, 0.35);
+  }
+
+  .pesu-toast-badge {
+    color: #60a5fa;
+  }
+
+  .pesu-toast-title {
+    color: #f8fafc;
+  }
+
+  .pesu-toast-dismiss {
+    color: #94a3b8;
+  }
+
+  .pesu-toast-dismiss:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
+  }
+}
