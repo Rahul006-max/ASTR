@@ -457,6 +457,30 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #2A2E33 #08090A;
+}
+
+.pesu-batch-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pesu-batch-list::-webkit-scrollbar-track {
+  background: #08090A;
+  border-left: 1px solid #1C1F23;
+}
+
+.pesu-batch-list::-webkit-scrollbar-thumb {
+  background: #2A2E33;
+  border-radius: 0px;
+}
+
+.pesu-batch-list::-webkit-scrollbar-thumb:hover {
+  background: #5CE1B8;
+}
+
+.pesu-batch-list::-webkit-scrollbar-button {
+  display: none;
 }
 
 .pesu-batch-row {
